@@ -331,7 +331,8 @@ input[type="radio"]:disabled {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 6px 10px;
+  height: 34px;
+  padding: 0 10px;
   font-size: 0.8rem;
   white-space: nowrap;
 }
@@ -1268,8 +1269,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   overflow: hidden;
 }
 
-.leaflet-bar a,
-.leaflet-bar a:hover {
+/* .leaflet-container beats Leaflet's `.leaflet-touch .leaflet-bar a` (30px) so size doesn't depend on :hover. */
+.leaflet-container .leaflet-bar a {
   background: rgba(27, 31, 42, 0.96);
   color: var(--text);
   border-bottom: 1px solid var(--border);
@@ -1280,17 +1281,24 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   font-weight: 600;
 }
 
-.leaflet-bar a:last-child {
+.leaflet-container .leaflet-bar a:last-child {
   border-bottom: none;
 }
 
-.leaflet-bar a:hover {
-  background: var(--panel-2);
-  color: var(--accent);
+/* Only real pointers: on touch, :hover sticks after a tap. */
+@media (hover: hover) {
+  .leaflet-container .leaflet-bar a:hover {
+    background: var(--panel-2);
+    color: var(--accent);
+  }
 }
 
-.leaflet-bar a.leaflet-disabled,
-.leaflet-bar a.leaflet-disabled:hover {
+.leaflet-container .leaflet-bar a:active {
+  background: var(--panel-2);
+}
+
+.leaflet-container .leaflet-bar a.leaflet-disabled,
+.leaflet-container .leaflet-bar a.leaflet-disabled:hover {
   background: rgba(27, 31, 42, 0.7);
   color: var(--muted);
   cursor: default;
@@ -1771,8 +1779,8 @@ input.token-input:disabled,
 
   .sheet-tabs {
     display: flex;
-    gap: 8px;
-    padding: 0 12px 8px;
+    gap: 0;
+    padding: 0 12px;
     flex-shrink: 0;
     border-bottom: 1px solid var(--border);
     position: sticky;
@@ -1781,8 +1789,46 @@ input.token-input:disabled,
     background: var(--panel);
   }
 
-  .sheet-tabs button {
+  .sheet-tabs .sheet-tab {
     flex: 1;
+    position: relative;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 10px 8px;
+    transition: color 0.15s ease;
+  }
+
+  .sheet-tabs .sheet-tab:hover {
+    color: var(--text);
+    background: transparent;
+  }
+
+  .sheet-tabs .sheet-tab::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: transparent;
+    transition: background 0.15s ease;
+  }
+
+  .sheet-tabs .sheet-tab.active {
+    color: var(--text);
+  }
+
+  .sheet-tabs .sheet-tab.active::after {
+    background: var(--accent);
+  }
+
+  .sheet-tabs .sheet-tab .counts {
+    color: var(--muted);
+    font-weight: 400;
   }
 
   .sidebar {
@@ -1838,8 +1884,7 @@ input.token-input:disabled,
     left: 8px;
   }
 
-  .leaflet-bar a,
-  .leaflet-bar a:hover {
+  .leaflet-container .leaflet-bar a {
     width: 44px !important;
     height: 44px !important;
     line-height: 44px !important;
@@ -1863,7 +1908,7 @@ input.token-input:disabled,
     padding-bottom: var(--safe-bottom);
   }
 
-  .bottom-sheet.snap-peek:not(.dragging) .bottom-sheet-body > :not(.sheet-tabs) {
+  .bottom-sheet.snap-peek:not(.dragging) .bottom-sheet-body {
     display: none;
   }
 
@@ -1891,13 +1936,51 @@ input.token-input:disabled,
     row-gap: 8px;
   }
 
+  /* Keep the header buttons on the title row on phones to save a line. */
+  .panel-explore .sidebar-header,
+  .panel-export .sidebar-header {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "title actions"
+      "sub sub";
+    align-items: center;
+    row-gap: 4px;
+  }
+
   .sidebar-header-actions {
     flex-wrap: wrap;
+  }
+
+  .panel-explore .sidebar-header-actions,
+  .panel-export .sidebar-header-actions {
+    justify-content: flex-end;
+  }
+
+  /* Too narrow for title + four buttons: buttons get their own row. */
+  @media (max-width: 359px) {
+    .panel-export .sidebar-header {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "title"
+        "actions"
+        "sub";
+    }
   }
 
   .sidebar-icon-btn {
     width: 44px;
     height: 44px;
+  }
+
+  /* The Explore/Export sheet tabs replace this toggle on phones. */
+  .sidebar-export-toggle {
+    display: none !important;
+  }
+
+  .sidebar-export {
+    height: 44px;
+    padding: 0 14px;
+    font-size: 0.9rem;
   }
 
   .section-toggle {

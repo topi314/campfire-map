@@ -60,10 +60,9 @@ function updateViewport() {
 
 function measureChrome() {
   const handle = handleRef.value;
-  const tabs = handle?.parentElement?.querySelector(".sheet-tabs");
-  if (!handle || !(tabs instanceof HTMLElement)) return;
+  if (!handle) return;
   const border = 1;
-  setPeekChromePx(handle.offsetHeight + tabs.offsetHeight + border);
+  setPeekChromePx(handle.offsetHeight + border);
 }
 
 function syncSheetOffset() {

@@ -15,7 +15,6 @@ export interface StoredUiSettings {
   showL14: boolean;
   showL17: boolean;
   emptyCells: boolean;
-  exportMode: boolean;
   showAllRoutes: boolean;
   showInactivePowerspots: boolean;
   groupByLayer: boolean;
@@ -38,7 +37,6 @@ export function defaultUiSettings(): StoredUiSettings {
     showL14: true,
     showL17: true,
     emptyCells: false,
-    exportMode: false,
     showAllRoutes: false,
     showInactivePowerspots: true,
     groupByLayer: false,
@@ -106,7 +104,6 @@ function sanitizeSettings(raw: unknown): StoredUiSettings {
     showL14,
     showL17,
     emptyCells: typeof obj.emptyCells === "boolean" ? obj.emptyCells : defaults.emptyCells,
-    exportMode: typeof obj.exportMode === "boolean" ? obj.exportMode : defaults.exportMode,
     showAllRoutes: enabled.route ? showAllRoutes : false,
     showInactivePowerspots: enabled.powerspot ? showInactivePowerspots : defaults.showInactivePowerspots,
     groupByLayer,

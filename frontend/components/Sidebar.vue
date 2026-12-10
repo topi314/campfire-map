@@ -8,7 +8,7 @@
       <div class="sidebar-header-actions">
         <button
           type="button"
-          class="sidebar-export btn-with-icon"
+          class="sidebar-export sidebar-export-toggle btn-with-icon"
           :class="{ primary: exportMode }"
           :title="exportMode ? 'Close export panel' : 'Export to Google My Maps'"
           @click="exportMode = !exportMode"

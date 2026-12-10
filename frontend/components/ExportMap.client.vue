@@ -25,9 +25,23 @@
       <div ref="mapEl" class="map" />
     </div>
     <BottomSheet @snap="onSheetSnap">
-      <div class="sheet-tabs">
-        <button type="button" :class="{ primary: sheetTab === 'explore' }" @click="sheetTab = 'explore'">Explore</button>
-        <button type="button" :class="{ primary: sheetTab === 'export' }" @click="openExportSheet">
+      <div class="sheet-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          class="sheet-tab"
+          :class="{ active: sheetTab === 'explore' }"
+          :aria-selected="sheetTab === 'explore'"
+          @click="sheetTab = 'explore'"
+        >Explore</button>
+        <button
+          type="button"
+          role="tab"
+          class="sheet-tab"
+          :class="{ active: sheetTab === 'export' }"
+          :aria-selected="sheetTab === 'export'"
+          @click="openExportSheet"
+        >
           Export
           <span class="counts">({{ selected.size + campsitePois.length }})</span>
         </button>
@@ -185,11 +199,12 @@ const selected = ref<Set<string>>(new Set());
 const exportPoisById = ref<Map<string, Poi>>(new Map());
 
 const storedUi = readStoredUiSettings();
-const exportMode = ref(storedUi.exportMode);
+// Always start on Explore; export mode is not restored between visits.
+const exportMode = ref(false);
 const showAllRoutes = ref(storedUi.showAllRoutes);
 const showInactivePowerspots = ref(storedUi.showInactivePowerspots);
 const groupByLayer = ref(storedUi.groupByLayer);
-const sheetTab = ref<"explore" | "export">(exportMode.value ? "export" : "explore");
+const sheetTab = ref<"explore" | "export">("explore");
 const campsiteEdit = ref(false);
 const campsitePois = ref<Poi[]>([]);
 const areas = ref<MapArea[]>([]);
@@ -263,7 +278,6 @@ function persistUiSettings() {
     showL14: showL14.value,
     showL17: showL17.value,
     emptyCells: emptyCells.value,
-    exportMode: exportMode.value,
     showAllRoutes: showAllRoutes.value,
     showInactivePowerspots: showInactivePowerspots.value,
     groupByLayer: groupByLayer.value,
@@ -2244,10 +2258,14 @@ function syncPoiPopupContent(layer: Layer, p: Poi) {
  * Delegate popup actions on the Leaflet container so setContent() can replace the
  * inner HTML without dropping click handlers (per-button binds were flaky on routes).
  */
+const POPUP_TOGGLE_GUARD_MS = 400;
+
 function ensurePoiPopupActions(layer: Layer, p: Poi) {
   const root = layer.getPopup()?.getElement();
   if (!root || root.dataset.poiPopupActions === "1") return;
   root.dataset.poiPopupActions = "1";
+  // A fast second click (double-click / quick re-tap) would undo the toggle it just made.
+  let lastToggleAt = 0;
   root.addEventListener("click", (ev) => {
     const t = ev.target as HTMLElement | null;
     if (!t) return;
@@ -2261,6 +2279,9 @@ function ensurePoiPopupActions(layer: Layer, p: Poi) {
     if (t.closest("[data-poi-toggle]")) {
       ev.preventDefault();
       ev.stopPropagation();
+      const now = Date.now();
+      if (ev.detail > 1 || now - lastToggleAt < POPUP_TOGGLE_GUARD_MS) return;
+      lastToggleAt = now;
       const cur = resolvePoi(p);
       togglePoi(cur);
       syncPoiPopupContent(layer, cur);

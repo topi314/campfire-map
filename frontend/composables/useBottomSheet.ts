@@ -7,8 +7,8 @@ const SNAP_VH: Record<Exclude<SheetSnap, "peek">, number> = {
   expanded: 0.92,
 };
 
-/** Handle + Explore/Export tabs. Updated from the rendered chrome so peek doesn't clip a heading. */
-const peekChromePx = ref(100);
+/** Collapsed sheet shows only the drag handle. Updated from the rendered handle height. */
+const peekChromePx = ref(52);
 const viewportH = ref(typeof window !== "undefined" ? window.innerHeight : 800);
 
 const ORDER: SheetSnap[] = ["peek", "half", "expanded"];
